@@ -1,0 +1,15 @@
+global:
+  smtp_smarthost: "email-smtp.us-east-1.amazonaws.com:587"
+  smtp_from: "$EMAILgmail.com"
+  smtp_auth_username: "$USER_NAME"
+  smtp_auth_password: "$PASSWD"
+  smtp_require_tls: true
+
+route:
+  receiver: ses-email
+
+receivers:
+- name: ses-email
+  email_configs:
+  - to: "$EMAIL"
+    send_resolved: true

@@ -1,0 +1,48 @@
+version: "3"
+services:
+  apache:
+    image: httpd:2.4
+    ports:
+      - "8080:80"
+    volumes:
+      - ./apache-status.conf:/usr/local/apache2/conf/extra/status.conf
+    command: >
+      sh -c "echo 'Include conf/extra/status.conf' >> /usr/local/apache2/conf/httpd.conf && httpd-foreground"
+
+  apache-exporter:
+    image: lusotycoon/apache-exporter
+    environment:
+      - SCRAPE_URI=http://apache/server-status/?auto
+    depends_on:
+      - apache
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/rules:/etc/prometheus/rules
+    depends_on:
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager
+    ports:
+      - "9093:9093"
+    environment:
+      ALERT_EMAIL: YOUR_EMAIL_HERE
+      SES_REGION: us-east-1
+      SMTP_USER: YOUR_SMTP_USER
+      SMTP_PASS: YOUR_SMTP_PASS
+    volumes:
+      - ./alertmanager:/etc/alertmanager
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--web.listen-address=0.0.0.0:9093"
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+

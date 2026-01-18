@@ -1,0 +1,22 @@
+groups:
+- name: apache-alerts
+  rules:
+
+  - alert: ApacheExporterDown
+    expr: up{job="apache"} == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Apache exporter is DOWN
+      description: Prometheus cannot scrape apache-exporter.
+
+  - alert: ApacheDown
+    expr: apache_up == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Apache is DOWN
+      description: Apache HTTPD is unreachable.
+
